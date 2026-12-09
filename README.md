@@ -8,6 +8,15 @@ An undergraduate AI project that compares a majority-class baseline, logistic
 regression, and a shallow decision tree to identify **severe injury/fatal
 outcomes among reported winter crashes** in Pennsylvania.
 
+## Live demo
+
+The static, interactive learning demo is deployed with GitHub Pages:
+https://aditi2100.github.io/pa-winter-crash-prediction/
+
+It demonstrates winter filtering and severity-label encoding. It deliberately
+does not show model predictions or performance metrics until the Python
+pipeline is run on the real dataset.
+
 > **Scope:** The supplied data records crashes, not all road travel or
 > non-crash periods. This project therefore estimates severity conditional on
 > a reported crash; it does not estimate whether/where a crash will occur.

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263b">
+  <meta name="description" content="An undergraduate AI project exploring severe outcomes among reported Pennsylvania winter crashes.">
+  <title>Winter Crash Lab | Pennsylvania</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #122538;
+      --muted: #526a7c;
+      --navy: #10263b;
+      --blue: #176f96;
+      --ice: #e7f2f7;
+      --line: #d3e0e7;
+      --paper: #fbfcfd;
+      --white: #fff;
+      --green: #15704e;
+      --amber: #805100;
+      --shadow: 0 16px 42px rgba(16, 38, 59, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.58 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: #075e88; }
+    a:focus-visible, button:focus-visible, select:focus-visible {
+      outline: 3px solid #e8a53b;
+      outline-offset: 3px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { background: var(--navy); color: #eaf3f8; }
+    .topbar-inner { display: flex; justify-content: space-between; align-items: center; min-height: 54px; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: .88rem; font-weight: 750; letter-spacing: .03em; }
+    .brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #8cc8df; border-radius: 9px; color: #b7e7f6; }
+    .course { color: #c1d3de; font-size: .78rem; }
+    .hero { overflow: hidden; position: relative; padding: 82px 0 72px; background: linear-gradient(118deg, #10263b 0%, #173d5a 65%, #1b5973 100%); color: white; }
+    .hero:after { content: ""; position: absolute; width: 450px; height: 450px; right: -85px; top: -155px; border: 1px solid rgba(208,239,250,.16); border-radius: 50%; box-shadow: 0 0 0 45px rgba(208,239,250,.035), 0 0 0 95px rgba(208,239,250,.025); }
+    .hero-inner { position: relative; z-index: 1; max-width: 760px; }
+    .eyebrow { color: #a8dcec; font-size: .76rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 15px 0 15px; font-size: clamp(2.5rem, 6vw, 4.7rem); line-height: 1.03; letter-spacing: -.055em; }
+    .hero p { max-width: 660px; margin: 0; color: #d5e5ee; font-size: 1.13rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button { display: inline-flex; min-height: 45px; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid #a9d8e8; border-radius: 8px; background: #d8f1f8; color: #10263b; font-weight: 750; text-decoration: none; }
+    .button.secondary { background: transparent; color: white; }
+    .button:hover { filter: brightness(.96); }
+    main { padding: 48px 0 72px; }
+    section { scroll-margin-top: 20px; }
+    .section-head { margin: 0 0 20px; }
+    .section-head h2 { margin: 0 0 7px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; letter-spacing: -.035em; }
+    .section-head p { max-width: 720px; margin: 0; color: var(--muted); }
+    .scope {
+      display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
+      margin: 0 0 45px; padding: 17px 19px; border: 1px solid #e4d5a8;
+      border-left: 5px solid #d59a21; border-radius: 10px; background: #fffaf0;
+    }
+    .scope strong { display: block; margin-bottom: 2px; color: #593e06; }
+    .scope p { margin: 0; color: #614f27; font-size: .93rem; }
+    .scope-icon { font-size: 1.25rem; }
+    .grid { display: grid; gap: 18px; }
+    .two-col { grid-template-columns: 1fr 1fr; }
+    .three-col { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 21px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); box-shadow: var(--shadow); }
+    .card h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .93rem; }
+    .number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 10px; background: var(--ice); color: #115c7d; font-weight: 850; }
+    .data-note { margin: 20px 0 48px; color: var(--muted); font-size: .9rem; }
+    .data-note a { font-weight: 700; }
+    .lab { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); overflow: hidden; border: 1px solid #cddce5; border-radius: 16px; background: white; box-shadow: var(--shadow); }
+    .lab-controls { padding: 27px; background: #f0f7fa; }
+    .lab-result { padding: 27px; }
+    .lab h3 { margin: 0 0 6px; font-size: 1.24rem; }
+    .lab-intro { margin: 0 0 20px; color: var(--muted); font-size: .9rem; }
+    .field { display: block; margin: 14px 0; }
+    .field span { display: block; margin-bottom: 5px; font-size: .87rem; font-weight: 750; }
+    select { width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid #bacbd5; border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
+    .demo-button { margin-top: 8px; min-height: 42px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--navy); color: white; font: inherit; font-weight: 750; cursor: pointer; }
+    .demo-button:hover { background: #1d4b68; }
+    .result-tag { display: inline-flex; padding: 4px 9px; border-radius: 99px; background: var(--ice); color: #145977; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    .result-main { margin: 13px 0 8px; font-size: 1.8rem; font-weight: 850; letter-spacing: -.035em; }
+    .result-copy { min-height: 50px; margin: 0 0 19px; color: var(--muted); }
+    .pipeline { display: grid; gap: 9px; margin: 18px 0 0; padding: 0; list-style: none; }
+    .pipeline li { display: grid; grid-template-columns: 28px 1fr; gap: 9px; align-items: start; color: var(--muted); font-size: .9rem; }
+    .step { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #edf2f5; color: #526a7c; font-size: .74rem; font-weight: 800; }
+    .step.done { background: #dff3e9; color: var(--green); }
+    .label-value { color: var(--ink); font-weight: 750; }
+    .pending { padding: 14px; border: 1px dashed #bbcad3; border-radius: 9px; background: #f9fbfc; }
+    .pending strong { display: block; margin-bottom: 4px; }
+    .pending p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .models { margin-top: 49px; }
+    .model-card { min-height: 167px; }
+    .model-label { display: inline-block; margin-bottom: 10px; color: var(--blue); font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .results { margin-top: 47px; }
+    .metrics-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; background: white; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #e3ebef; text-align: left; }
+    th { background: #eff6f9; color: #294354; font-size: .79rem; letter-spacing: .04em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .status { display: inline-flex; align-items: center; gap: 8px; color: var(--amber); font-size: .86rem; font-weight: 750; }
+    .status:before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #dfa42e; }
+    .metric-note { margin: 12px 0 0; color: var(--muted); font-size: .87rem; }
+    .source-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+    .source-link { display: inline-flex; min-height: 40px; align-items: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: white; font-size: .86rem; font-weight: 700; text-decoration: none; }
+    footer { padding: 24px 0; background: var(--navy); color: #c4d5df; font-size: .84rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+    footer p { margin: 0; }
+    @media (max-width: 760px) {
+      .hero { padding: 62px 0 55px; }
+      .two-col, .three-col, .lab { grid-template-columns: 1fr; }
+      .lab-result { border-top: 1px solid var(--line); }
+      .course { text-align: right; }
+      main { padding-top: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">❄</span><span>WINTER CRASH LAB</span></div>
+      <div class="course">CMPSC 441 · Fall 2026</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="eyebrow">Pennsylvania · Undergraduate AI project</div>
+      <h1>Learning from winter crash records.</h1>
+      <p>Can simple, explainable AI techniques help distinguish severe outcomes among crashes reported in Pennsylvania during winter?</p>
+      <div class="hero-actions">
+        <a class="button" href="#explorer">Try the label explorer</a>
+        <a class="button secondary" href="#method">Explore the methods</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="scope" role="note">
+      <span class="scope-icon" aria-hidden="true">ⓘ</span>
+      <div><strong>Important scope: this is not a crash-occurrence forecast.</strong>
+        <p>The source contains reported crashes, not all trips or non-crash road time. The project target is severe outcome <em>given a reported crash</em>. It cannot estimate whether a crash will happen or a road's risk per vehicle-mile.</p>
+      </div>
+    </div>
+
+    <section aria-labelledby="question-title">
+      <div class="section-head">
+        <h2 id="question-title">The project question</h2>
+        <p>Use a real public dataset to practice a complete supervised-learning workflow—carefully defining what the data can and cannot answer.</p>
+      </div>
+      <div class="grid two-col">
+        <article class="card">
+          <div class="number">01</div>
+          <h3>What counts as winter?</h3>
+          <p>November through March. This explicit seasonal window includes cold-weather months across the calendar-year boundary.</p>
+        </article>
+        <article class="card">
+          <div class="number">02</div>
+          <h3>What counts as severe?</h3>
+          <p>PennDOT maximum severity codes 1 (fatal) and 2 (suspected serious injury), versus other recognized reported outcomes.</p>
+        </article>
+      </div>
+      <p class="data-note">Data source: <a href="https://catalog.dvrpc.org/dataset/pennsylvania-crash-data-2019-2024-points" target="_blank" rel="noreferrer">DVRPC Pennsylvania Crash Data 2019–2024 points</a>. See the <a href="https://gis.penndot.pa.gov/gishub/crashZip/Crash_Data_Dictionary_2026.pdf" target="_blank" rel="noreferrer">PennDOT crash data dictionary</a> for field codes.</p>
+    </section>
+
+    <section id="explorer" aria-labelledby="explorer-title">
+      <div class="section-head">
+        <h2 id="explorer-title">Interactive label explorer</h2>
+        <p>Choose a hypothetical crash-record example to see how the project filters winter months and encodes the outcome. This demonstrates preprocessing—not model risk.</p>
+      </div>
+      <div class="lab">
+        <div class="lab-controls">
+          <h3>Example record</h3>
+          <p class="lab-intro">All choices stay in your browser. Do not enter personal information.</p>
+          <label class="field"><span>Crash month</span>
+            <select id="month">
+              <option value="1">January</option><option value="2">February</option>
+              <option value="3">March</option><option value="4">April</option>
+              <option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option>
+              <option value="9">September</option><option value="10">October</option>
+              <option value="11">November</option><option value="12">December</option>
+            </select>
+          </label>
+          <label class="field"><span>Recorded maximum severity</span>
+            <select id="severity">
+              <option value="0">0 — Property damage only</option>
+              <option value="1">1 — Fatal</option>
+              <option value="2" selected>2 — Suspected serious injury</option>
+              <option value="3">3 — Suspected minor injury</option>
+              <option value="4">4 — Possible injury</option>
+              <option value="5">5 — Died prior to crash</option>
+              <option value="8">8 — Injury, unknown severity</option>
+              <option value="9">9 — Unknown if injured</option>
+            </select>
+          </label>
+          <button class="demo-button" id="sample" type="button">Load a winter example</button>
+        </div>
+        <div class="lab-result" aria-live="polite">
+          <span class="result-tag">Preprocessing demo</span>
+          <div class="result-main" id="result-title">Winter record · Severe label</div>
+          <p class="result-copy" id="result-copy">This hypothetical January record is included in the winter subset and receives the severe class from its recorded outcome.</p>
+          <div class="pending">
+            <strong>Model prediction: not available</strong>
+            <p>A trained model and measured predictions require running the Python pipeline on the downloaded source data. This page does not invent a probability or score.</p>
+          </div>
+          <ol class="pipeline">
+            <li><span class="step done" id="step-season">1</span><span><span class="label-value" id="season-status">Winter filter: included</span> · Nov–Mar</span></li>
+            <li><span class="step done" id="step-label">2</span><span><span class="label-value" id="label-status">Target: severe (1)</span> · codes 1–2</span></li>
+            <li><span class="step">3</span><span>Encode available context: calendar, county, weather, road surface, lighting and roadway fields</span></li>
+            <li><span class="step">4</span><span>Compare baseline, logistic regression and decision tree on a later-year holdout</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="models" id="method" aria-labelledby="method-title">
+      <div class="section-head">
+        <h2 id="method-title">Three classroom methods</h2>
+        <p>Compare a simple reference against familiar, interpretable supervised-learning models.</p>
+      </div>
+      <div class="grid three-col">
+        <article class="card model-card">
+          <span class="model-label">Reference</span>
+          <h3>Majority-class baseline</h3>
+          <p>Always predicts the most common training class. It reveals whether learning improves on the simplest possible strategy.</p>
+        </article>
+        <article class="card model-card">
+          <span class="model-label">Linear classifier</span>
+          <h3>Logistic regression</h3>
+          <p>Combines encoded features into a binary decision. Balanced class weights help address rare severe outcomes.</p>
+        </article>
+        <article class="card model-card">
+          <span class="model-label">Rule learner</span>
+          <h3>Shallow decision tree</h3>
+          <p>Learns human-readable feature splits. A depth limit helps keep the model small and reduce overfitting.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title">Evaluation dashboard</h2>
+        <p>The most recent usable winter year is held out for testing; earlier years are used to train. Severe-class recall, precision and F1 are reported with balanced accuracy.</p>
+      </div>
+      <div class="metrics-box">
+        <table>
+          <thead><tr><th>Model</th><th>Balanced accuracy</th><th>Severe precision</th><th>Severe recall</th><th>Severe F1</th></tr></thead>
+          <tbody>
+            <tr><td>Majority baseline</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
+            <tr><td>Logistic regression</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
+            <tr><td>Decision tree</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="metric-note">No performance values are shown until they are generated from the source dataset. Raw crash-point density is not exposure-adjusted risk.</p>
+      <div class="source-row">
+        <a class="source-link" href="https://github.com/aditi2100/pa-winter-crash-prediction">View project source on GitHub</a>
+        <a class="source-link" href="https://github.com/aditi2100/pa-winter-crash-prediction/blob/main/submission/winter_crash_prediction.pdf">Read the four-page report</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>CMPSC 441 · Fall 2026 · Group members: add names in the project README.</p>
+      <p>Educational demonstration only. Not validated for operational use.</p>
+    </div>
+  </footer>
+  <script>
+    const month = document.querySelector("#month");
+    const severity = document.querySelector("#severity");
+    const resultTitle = document.querySelector("#result-title");
+    const resultCopy = document.querySelector("#result-copy");
+    const seasonStatus = document.querySelector("#season-status");
+    const labelStatus = document.querySelector("#label-status");
+    const stepSeason = document.querySelector("#step-season");
+    const stepLabel = document.querySelector("#step-label");
+    const winterMonths = new Set([11, 12, 1, 2, 3]);
+    const severeCodes = new Set(["1", "2"]);
+    const otherCodes = new Set(["0", "3", "4"]);
+    const monthNames = ["", "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+
+    function updateExplorer() {
+      const monthNumber = Number(month.value);
+      const inWinter = winterMonths.has(monthNumber);
+      const code = severity.value;
+      const knownOutcome = severeCodes.has(code) || otherCodes.has(code);
+      const severe = severeCodes.has(code);
+      stepSeason.classList.toggle("done", inWinter);
+      stepLabel.classList.toggle("done", inWinter && knownOutcome);
+      seasonStatus.textContent = `Winter filter: ${inWinter ? "included" : "excluded"}`;
+      if (!inWinter) {
+        resultTitle.textContent = "Outside the winter window";
+        resultCopy.textContent = `${monthNames[monthNumber]} is not in the project's November–March filter, so this record is not used in the winter model.`;
+        labelStatus.textContent = "Target: not assigned";
+      } else if (!knownOutcome) {
+        resultTitle.textContent = "Winter record · Outcome excluded";
+        resultCopy.textContent = "This code is not part of either modeled class; uncertain or non-crash-fatal outcomes are excluded rather than labeled as non-severe.";
+        labelStatus.textContent = "Target: unknown / excluded";
+      } else {
+        resultTitle.textContent = `Winter record · ${severe ? "Severe" : "Other"} label`;
+        resultCopy.textContent = `This hypothetical ${monthNames[monthNumber]} record is included in the winter subset and receives the ${severe ? "severe" : "other"} class from its recorded outcome.`;
+        labelStatus.textContent = `Target: ${severe ? "severe (1)" : "other (0)"}`;
+      }
+    }
+
+    month.addEventListener("change", updateExplorer);
+    severity.addEventListener("change", updateExplorer);
+    document.querySelector("#sample").addEventListener("click", () => {
+      month.value = "1";
+      severity.value = "2";
+      updateExplorer();
+    });
+    updateExplorer();
+  </script>
+</body>
+</html>
