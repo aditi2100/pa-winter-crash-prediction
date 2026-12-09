@@ -17,6 +17,23 @@ PACKAGE_URL = (
     "https://catalog.dvrpc.org/api/3/action/package_show"
     "?id=pennsylvania-crash-data-2019-2024-points"
 )
+FIELD_ALIASES = {
+    "crash_year": ("crash_year", "year"),
+    "crash_month": ("crash_month", "month"),
+    "crash_day": ("crash_day", "day"),
+    "crash_date": ("crash_date", "date"),
+    "crash_time": ("crash_time", "crash_hour", "hour"),
+    "county": ("county",),
+    "weather_condition": ("weather_condition", "weather"),
+    "road_condition": ("road_condition", "surface_condition"),
+    "illumination": ("illumination", "light_condition"),
+    "roadway_type": ("roadway_type", "road_type", "functional_class"),
+    "intersection_type": ("intersection_type",),
+    "speed_limit": ("speed_limit",),
+    "latitude": ("latitude", "lat"),
+    "longitude": ("longitude", "lon", "long"),
+    "max_severity_level": ("max_severity_level",),
+}
 
 
 def _json_request(url: str, *, attempts: int = 4) -> dict[str, object]:
@@ -85,20 +102,40 @@ def download(output: Path) -> int:
     object_id_field = ids_result.get("objectIdFieldName") or layer.get(
         "objectIdField", "OBJECTID"
     )
-    names = [field["name"] for field in fields]
+    available = {field["name"].lower(): field["name"] for field in fields}
+    names = list(
+        dict.fromkeys(
+            available[alias]
+            for aliases in FIELD_ALIASES.values()
+            for alias in aliases
+            if alias in available
+        )
+    )
+    missing = [
+        required
+        for required in ("max_severity_level",)
+        if required not in available
+    ]
+    if "crash_date" not in available and not {
+        "crash_year",
+        "crash_month",
+    }.issubset(available):
+        missing.append("crash_date or (crash_year and crash_month)")
+    if missing:
+        raise RuntimeError(f"Crash layer is missing required fields: {missing}")
     output.parent.mkdir(parents=True, exist_ok=True)
     rows_written = 0
     with output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=names, extrasaction="ignore")
         writer.writeheader()
-        for start in range(0, len(object_ids), 250):
-            batch = object_ids[start : start + 250]
+        for start in range(0, len(object_ids), 500):
+            batch = object_ids[start : start + 500]
             response = _json_request(
                 _query_url(
                     layer_url,
                     {
                         "objectIds": ",".join(map(str, batch)),
-                        "outFields": "*",
+                        "outFields": ",".join(names),
                         "returnGeometry": "false",
                         "f": "json",
                     },
