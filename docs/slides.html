@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CMPSC 441 project presentation: winter crash severity in Pennsylvania.">
+<title>Winter Crash Severity · Project Slides</title>
+<style>
+  :root {
+    --paper:#f7f8f5; --white:#fff; --navy:#152b3d; --ink:#1c3344;
+    --muted:#5e7180; --line:#dce4e6; --blue:#337d9a; --ice:#e8f2f4;
+    --teal:#48a89a; --teal-light:#e4f3ee; --coral:#d77561;
+    --coral-light:#f8ebe6; --gold:#d5a445; --gold-light:#f8f1df;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9edef; color:var(--ink); font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .deck { position:relative; }
+  .slide {
+    display:none; position:relative; width:min(1280px,100vw); aspect-ratio:16/9;
+    margin:24px auto; padding:5.5% 5%; overflow:hidden; background:var(--paper);
+    box-shadow:0 12px 42px #152b3d20;
+  }
+  .slide.active { display:block; }
+  .slide:after { content:""; position:absolute; left:5%; right:5%; bottom:5.1%; height:1px; background:var(--line); }
+  .masthead { position:absolute; top:3.3%; left:5%; color:var(--blue); font-size:.72rem; font-weight:800; letter-spacing:.11em; }
+  .foot { position:absolute; bottom:2.5%; left:5%; color:var(--muted); font-size:.62rem; letter-spacing:.08em; }
+  .number { position:absolute; bottom:2.35%; right:5%; color:var(--muted); font-size:.73rem; }
+  .eyebrow { margin-bottom:1.6%; color:var(--teal); font-size:.72rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+  h1,h2,h3,p { margin-top:0; }
+  h2 { margin-bottom:2.7%; color:var(--navy); font-size:clamp(1.7rem,3.2vw,2.7rem); line-height:1.1; letter-spacing:-.04em; }
+  h3 { margin-bottom:.5rem; color:var(--navy); font-size:1.05rem; }
+  p { color:var(--muted); }
+  .grid { display:grid; gap:1.5%; }
+  .three { grid-template-columns:repeat(3,1fr); }
+  .two { grid-template-columns:repeat(2,1fr); }
+  .card { padding:2.4%; border:1px solid var(--line); border-radius:14px; background:var(--white); }
+  .stat { min-height:20%; padding:5%; border-radius:12px; background:var(--ice); }
+  .stat strong { display:block; color:var(--blue); font-size:clamp(1.7rem,3vw,2.5rem); line-height:1; }
+  .stat span { display:block; margin-top:.7rem; color:var(--muted); font-size:.85rem; }
+  .chip { display:inline-block; padding:.35rem .7rem; border-radius:99px; background:var(--ice); color:var(--blue); font-size:.74rem; font-weight:800; }
+  .callout { padding:1.8% 2.2%; border-left:5px solid var(--gold); border-radius:7px; background:var(--gold-light); color:var(--ink); }
+  .big { color:var(--navy); font-size:clamp(1.5rem,3vw,2.7rem); font-weight:800; line-height:1.12; letter-spacing:-.04em; }
+  .title-slide { background:linear-gradient(120deg,#f7f8f5 0 70%,#e8f2f4 70% 100%); }
+  .title-slide .hero-title { max-width:76%; margin:7% 0 2%; color:var(--navy); font-size:clamp(2.8rem,7vw,5.6rem); font-weight:850; line-height:.98; letter-spacing:-.065em; }
+  .title-slide .subtitle { max-width:68%; font-size:clamp(1rem,2vw,1.35rem); }
+  .title-slide .orb { position:absolute; right:12%; top:24%; width:24%; aspect-ratio:1; border-radius:50%; background:var(--teal-light); }
+  .title-slide .orb:before { content:""; position:absolute; inset:18%; border:2px solid #48a89a60; border-radius:50%; }
+  .title-slide .orb:after { content:""; position:absolute; inset:38%; border-radius:50%; background:var(--teal); }
+  .split { display:grid; grid-template-columns:.82fr 1.18fr; gap:3%; align-items:center; }
+  .flow { display:flex; align-items:center; gap:2%; margin-top:6%; }
+  .flow > div { flex:1; min-height:90px; display:flex; flex-direction:column; justify-content:center; padding:3%; border-radius:10px; background:var(--ice); }
+  .flow > div:last-child { background:var(--teal-light); }
+  .flow b { color:var(--navy); }
+  .arrow { color:var(--teal); font-size:1.5rem; font-weight:800; }
+  .timeline { display:grid; grid-template-columns:repeat(3,1fr); align-items:center; gap:2%; margin-top:7%; }
+  .timeitem { position:relative; padding-top:18px; }
+  .timeitem:before { content:""; position:absolute; top:0; left:0; width:17px; height:17px; border-radius:50%; background:var(--teal); }
+  .timeitem:not(:last-child):after { content:""; position:absolute; top:8px; left:23px; width:calc(100% - 5px); height:2px; background:var(--line); }
+  .matrix { display:grid; grid-template-columns:60px 1fr 1fr; gap:5px; max-width:340px; margin:4% auto; text-align:center; }
+  .matrix .cell { padding:14px 5px; background:var(--ice); font-weight:800; }
+  .matrix .alert { background:var(--coral-light); color:var(--coral); }
+  .matrix .good { background:var(--teal-light); color:var(--teal); }
+  .rowlabel { display:flex; align-items:center; color:var(--muted); font-size:.64rem; font-weight:750; }
+  .barrow { display:grid; grid-template-columns:150px 1fr 70px; gap:12px; align-items:center; margin:16px 0; font-size:.85rem; font-weight:700; }
+  .bartrack { height:13px; overflow:hidden; border-radius:10px; background:var(--line); }
+  .barfill { height:100%; border-radius:10px; background:var(--teal); }
+  .barfill.blue { background:var(--blue); }.barfill.coral { background:var(--coral); }
+  .barvalue { color:var(--navy); text-align:right; }
+  .metric-table { width:100%; border-collapse:collapse; background:white; font-size:.82rem; }
+  .metric-table th,.metric-table td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; }
+  .metric-table th { background:var(--ice); color:var(--navy); }
+  .toolbar { position:fixed; z-index:5; right:16px; bottom:16px; display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:white; box-shadow:0 5px 20px #152b3d20; }
+  .toolbar button { width:38px; height:36px; border:0; border-radius:8px; background:var(--navy); color:white; font-size:1rem; cursor:pointer; }
+  .toolbar button:hover { background:var(--blue); }
+  .toolbar span { min-width:54px; color:var(--muted); font-size:.8rem; text-align:center; }
+  a { color:var(--blue); overflow-wrap:anywhere; }
+  @media(max-width:700px) {
+    .slide { margin:8px auto; padding:7% 5%; }
+    .card { padding:3%; }
+    .barrow { grid-template-columns:90px 1fr 48px; gap:6px; margin:8px 0; font-size:.7rem; }
+    .flow > div { min-height:58px; font-size:.75rem; }
+    .toolbar { right:8px; bottom:8px; }
+    .metric-table { font-size:.68rem; }
+    .metric-table th,.metric-table td { padding:5px; }
+  }
+  @media print {
+    @page { size:13.333in 7.5in; margin:0; }
+    body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .slide,.slide.active { display:block!important; width:13.333in; height:7.5in; margin:0; padding:.42in .68in; box-shadow:none; break-after:page; page-break-after:always; }
+    .slide:last-child { break-after:auto; page-break-after:auto; }
+    .toolbar { display:none; }
+    .masthead { top:.25in; left:.68in; }
+    .foot { left:.68in; bottom:.14in; }
+    .number { right:.68in; bottom:.12in; }
+    .slide:after { left:.68in; right:.68in; bottom:.38in; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Project slides">
+  <section class="slide active title-slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="orb"></div>
+    <div class="eyebrow" style="margin-top:8%">PENNSYLVANIA · WINTER SAFETY</div>
+    <div class="hero-title">Can AI spot<br>severe winter<br>crash outcomes?</div>
+    <p class="subtitle">A data-driven study of reported crashes — and a careful look at what prediction really means.</p>
+    <div class="chip">GROUP MEMBERS: ADD NAMES BEFORE PRESENTING</div>
+    <div class="foot">A CLASSROOM MODEL, NOT A ROAD-SAFETY ALERT SYSTEM</div><div class="number">01</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">01 / PROBLEM FRAMING</div>
+    <h2>The first question is: predict what?</h2>
+    <div class="split">
+      <div>
+        <div class="card" style="background:var(--coral-light);border:0;margin-bottom:12px">
+          <span class="chip" style="background:white;color:var(--coral)">CRASH OCCURRENCE</span>
+          <h3 style="margin-top:12px">Will a crash happen here?</h3>
+          <p>Needs crash-free road-time and traffic exposure.</p>
+        </div>
+        <div class="card" style="background:var(--teal-light);border:0">
+          <span class="chip" style="background:white;color:var(--teal)">THIS PROJECT</span>
+          <h3 style="margin-top:12px">Given a crash, was it severe?</h3>
+          <p>Learn from already-reported crash records.</p>
+        </div>
+      </div>
+      <div class="card" style="padding:5%">
+        <div class="eyebrow">THE MODEL'S ACTUAL QUESTION</div>
+        <div class="big">For a reported crash in winter, which outcome class?</div>
+        <div class="flow"><div><b>INPUT</b><span>Month · county · weather · surface · lighting</span></div><span class="arrow">→</span><div><b>OUTPUT</b><span>Other / Severe</span></div></div>
+      </div>
+    </div>
+    <div class="foot">WINTER CRASH SEVERITY · PENNSYLVANIA</div><div class="number">02</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">02 / THE DATASET</div>
+    <h2>A statewide record of reported crashes</h2>
+    <div class="grid three">
+      <div class="stat"><strong>190,906</strong><span>crash records · 2019–2024</span></div>
+      <div class="stat" style="background:var(--teal-light)"><strong style="color:var(--teal)">6 years</strong><span>annual records in this release</span></div>
+      <div class="stat" style="background:var(--gold-light)"><strong style="color:var(--gold)">PA-wide</strong><span>point-location crash data</span></div>
+    </div>
+    <h3 style="margin-top:5%">Where it comes from</h3>
+    <div class="timeline">
+      <div class="timeitem"><b>Police crash reports</b><p>Submitted to PennDOT</p></div>
+      <div class="timeitem"><b>Public crash extract</b><p>Privacy-protected records</p></div>
+      <div class="timeitem"><b>DVRPC catalog</b><p>Feature service used here</p></div>
+    </div>
+    <div class="callout" style="margin-top:4%">A crash table is not an exposure table: it contains crashes, not all trips or crash-free road-hours.</div>
+    <div class="foot">Source: DVRPC Data Catalog · Pennsylvania Crash Data 2019–2024 (points)</div><div class="number">03</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">02 / WINTER SUBSET & LABELS</div>
+    <h2>Turn the data into a clear question</h2>
+    <div class="grid two">
+      <div class="card">
+        <div class="eyebrow">WINTER FILTER</div><div class="big">November → March</div>
+        <p>Includes the cold-weather season across the year boundary.</p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:7% 0">
+        <div class="eyebrow">LABEL FROM MAXIMUM SEVERITY</div>
+        <p><b style="color:var(--teal)">Codes 1 / 2</b> · Fatal / suspected serious injury → <b>Severe class</b></p>
+        <p>Codes 0 / 3 / 4 form the comparison class. Ambiguous or unknown outcomes are excluded.</p>
+      </div>
+      <div class="card" style="background:var(--navy);color:white">
+        <div class="eyebrow" style="color:#a8dcd8">THE IMBALANCE TO BEAT</div>
+        <div style="display:flex;align-items:end;gap:18px"><div style="font-size:4rem;font-weight:850">443</div><div style="color:#d4e1e7;padding-bottom:10px">severe outcomes</div></div>
+        <p style="color:#d4e1e7">of 10,886 held-out winter crashes</p>
+        <div style="font-size:2rem;color:#a8dcd8;font-weight:800">4.1% <small style="font-size:.9rem;color:#d4e1e7">severe class</small></div>
+        <hr style="border:0;border-top:1px solid #3e5a6d;margin:5% 0">
+        <b>A model can look “accurate” by never finding a severe case.</b>
+        <p style="color:#d4e1e7">That is why we compare recall, precision & balanced accuracy.</p>
+      </div>
+    </div>
+    <div class="foot">WINTER CRASH SEVERITY · PENNSYLVANIA</div><div class="number">04</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">03 / METHODOLOGY</div>
+    <h2>A fair test: learn from the past, test on the future</h2>
+    <div class="grid two" style="margin-top:5%">
+      <div class="card" style="background:var(--ice);border:0;padding:5%">
+        <div class="eyebrow">TRAIN</div><div class="big">2019–2023</div>
+        <h3>56,065 winter crashes</h3><p>Severe: 2,344 · Other: 53,721</p>
+      </div>
+      <div class="card" style="background:var(--teal-light);border:0;padding:5%">
+        <div class="eyebrow" style="color:var(--teal)">HELD-OUT TEST</div><div class="big">2024</div>
+        <h3>10,886 winter crashes</h3><p>Severe: 443 · Other: 10,443</p>
+      </div>
+    </div>
+    <p style="margin-top:5%"><b>Within each model pipeline:</b> missing-value imputation · one-hot categories · cyclic month · outcome excluded from inputs.</p>
+    <div class="foot">Chronological holdout tests future-year generalization more realistically than a random split.</div><div class="number">05</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">03 / AI TECHNIQUES</div>
+    <h2>Three models. Three different lessons.</h2>
+    <div class="grid three" style="margin-top:5%">
+      <div class="card" style="min-height:290px"><span class="chip">01 · REFERENCE</span><h3 style="margin-top:22px;font-size:1.35rem">Majority baseline</h3><p>Always predicts the most common class. The sanity check every learned model must beat.</p></div>
+      <div class="card" style="min-height:290px"><span class="chip" style="background:var(--teal-light);color:var(--teal)">02 · LINEAR</span><h3 style="margin-top:22px;font-size:1.35rem">Logistic regression</h3><p>Combines encoded features into a binary class score; balanced class weights address rarity.</p></div>
+      <div class="card" style="min-height:290px"><span class="chip" style="background:var(--coral-light);color:var(--coral)">03 · RULE-BASED</span><h3 style="margin-top:22px;font-size:1.35rem">Shallow decision tree</h3><p>Readable yes/no feature splits; depth capped at 5 to limit overfitting.</p></div>
+    </div>
+    <div class="callout" style="margin-top:3%">All models use the same time-based test set and training-only preprocessing.</div>
+    <div class="foot">Introductory supervised learning · Scikit-learn pipelines · Fixed random seed</div><div class="number">06</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">04 / RESULTS · 2024 TEST SET</div>
+    <h2>Recall rose — false alarms rose too</h2><p>Confusion matrix counts · each cell shows actual cases classified as:</p>
+    <div class="grid three">
+      <div class="card"><h3>Majority baseline</h3><div class="matrix"><span></span><b>Other</b><b>Severe</b><span class="rowlabel">Pred. other</span><span class="cell">10,443</span><span class="cell alert">443</span><span class="rowlabel">Pred. severe</span><span class="cell alert">0</span><span class="cell good">0</span></div><p style="text-align:center"><b>Severe cases caught: 0 / 443</b></p></div>
+      <div class="card"><h3>Logistic regression</h3><div class="matrix"><span></span><b>Other</b><b>Severe</b><span class="rowlabel">Pred. other</span><span class="cell">6,113</span><span class="cell alert">170</span><span class="rowlabel">Pred. severe</span><span class="cell alert">4,330</span><span class="cell good">273</span></div><p style="text-align:center"><b>Severe cases caught: 273 / 443</b></p></div>
+      <div class="card"><h3>Decision tree</h3><div class="matrix"><span></span><b>Other</b><b>Severe</b><span class="rowlabel">Pred. other</span><span class="cell">6,663</span><span class="cell alert">201</span><span class="rowlabel">Pred. severe</span><span class="cell alert">3,780</span><span class="cell good">242</span></div><p style="text-align:center"><b>Severe cases caught: 242 / 443</b></p></div>
+    </div>
+    <div class="callout" style="margin-top:2%">The logistic model found 273 severe cases — and also flagged 4,330 non-severe crashes.</div>
+    <div class="foot">Rows = predicted class · columns = actual class</div><div class="number">07</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">04 / RESULTS · METRICS</div>
+    <h2>Accuracy alone tells the wrong story</h2>
+    <div class="grid two" style="align-items:center">
+      <div class="card">
+        <div class="eyebrow">BALANCED ACCURACY</div><h3>Weights both classes equally</h3>
+        <div class="barrow"><span>Majority</span><div class="bartrack"><div class="barfill blue" style="width:50%"></div></div><span class="barvalue">0.500</span></div>
+        <div class="barrow"><span>Logistic</span><div class="bartrack"><div class="barfill" style="width:60.1%"></div></div><span class="barvalue">0.601</span></div>
+        <div class="barrow"><span>Tree</span><div class="bartrack"><div class="barfill coral" style="width:59.2%"></div></div><span class="barvalue">0.592</span></div>
+        <p>Majority baseline raw accuracy: <b>95.9%</b> — but it finds zero severe cases.</p>
+      </div>
+      <div class="card" style="background:var(--navy);color:white;padding:5%">
+        <div class="eyebrow" style="color:#a8dcd8">LOGISTIC REGRESSION</div>
+        <div style="font-size:3.7rem;font-weight:850">0.601</div><p style="color:#d4e1e7">balanced accuracy</p>
+        <hr style="border:0;border-top:1px solid #3e5a6d">
+        <p style="color:#d4e1e7"><b style="color:#a8dcd8;font-size:1.5rem">61.6%</b> severe recall</p>
+        <p style="color:#d4e1e7"><b style="color:#f3b19f;font-size:1.5rem">5.9%</b> severe precision</p>
+      </div>
+    </div>
+    <div class="foot">Scores from 10,886 held-out 2024 winter crashes · Class-balanced output is not calibrated probability.</div><div class="number">08</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">05 / INTERPRETATION</div>
+    <h2>A useful class project — not a safety system</h2>
+    <div class="grid three" style="margin-top:5%">
+      <div class="card" style="border-top:5px solid var(--teal)"><h3>What models learned</h3><p>Both learned models beat the majority baseline on balanced accuracy and find more severe cases.</p></div>
+      <div class="card" style="border-top:5px solid var(--coral)"><h3>What it costs</h3><p>Low precision means many non-severe crashes are flagged. The score is not a calibrated probability.</p></div>
+      <div class="card" style="border-top:5px solid var(--gold)"><h3>What data cannot tell us</h3><p>No crash-free exposure, traffic volume, causal effect, or future road-segment risk.</p></div>
+    </div>
+    <div class="callout" style="margin-top:5%"><b>NEXT:</b> add traffic exposure · align actual weather observations · validate across regions/years · assess uncertainty and fairness.</div>
+    <p style="margin-top:4%;font-size:1.1rem"><b>Takeaway:</b> define the question honestly, compare to a baseline, and make error trade-offs visible.</p>
+    <div class="foot">Educational analysis only · Not for dispatch, enforcement, insurance, or individual decisions</div><div class="number">09</div>
+  </section>
+
+  <section class="slide">
+    <div class="masthead">CMPSC 441 / FALL 2026</div><div class="eyebrow">06 / WRAP-UP & SOURCES</div>
+    <h2>From classroom model to live demo</h2>
+    <div class="grid two">
+      <div class="card" style="background:var(--navy);color:white;padding:6%">
+        <div class="eyebrow" style="color:#a8dcd8">TRY IT</div>
+        <div class="big" style="color:white">Explore a scenario.<br>See the score.<br>Inspect the trade-off.</div>
+        <p style="margin-top:8%;color:#d4e1e7"><a style="color:#a8dcd8" href="https://aditi2100.github.io/pa-winter-crash-prediction/">Open the live demo</a><br><a style="color:#a8dcd8" href="https://github.com/aditi2100/pa-winter-crash-prediction">Project source on GitHub</a></p>
+        <span class="chip">GROUP MEMBERS: ADD NAMES BEFORE PRESENTING</span>
+      </div>
+      <div class="card">
+        <div class="eyebrow">SOURCES</div>
+        <h3>DVRPC Data Catalog</h3><p>Pennsylvania Crash Data 2019–2024 (points)</p>
+        <p><a href="https://catalog.dvrpc.org/dataset/pennsylvania-crash-data-2019-2024-points">catalog.dvrpc.org · dataset record</a></p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:6% 0">
+        <h3>PennDOT Crash Data Dictionary</h3><p>Severity and condition code definitions</p>
+        <p><a href="https://gis.penndot.pa.gov/gishub/crashZip/Crash_Data_Dictionary_2026.pdf">gis.penndot.pa.gov · data dictionary</a></p>
+        <div class="callout" style="margin-top:7%">Question: What would make this model more useful — and what new data would it need?</div>
+      </div>
+    </div>
+    <div class="foot">WINTER CRASH SEVERITY · PENNSYLVANIA</div><div class="number">10</div>
+  </section>
+</main>
+<nav class="toolbar" aria-label="Slide controls">
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <span id="counter" aria-live="polite">1 / 10</span>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let current = 0;
+  function show(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    document.querySelector("#counter").textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#slide-${current + 1}`);
+  }
+  document.querySelector("#prev").addEventListener("click", () => show(current - 1));
+  document.querySelector("#next").addEventListener("click", () => show(current + 1));
+  document.addEventListener("keydown", event => {
+    if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+    if (event.key === "Home") show(0);
+    if (event.key === "End") show(slides.length - 1);
+  });
+  const deepLink = location.hash.match(/slide-(\d+)/);
+  if (deepLink) show(Number(deepLink[1]) - 1);
+</script>
+</body>
+</html>
