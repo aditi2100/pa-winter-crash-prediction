@@ -8,10 +8,14 @@ An undergraduate AI project that compares a majority-class baseline, logistic
 regression, and a shallow decision tree to identify **severe injury/fatal
 outcomes among reported winter crashes** in Pennsylvania.
 
-## Live demo
+## GitHub Pages demo
 
-The static, interactive learning demo is deployed with GitHub Pages:
+The static, interactive learning demo is ready to deploy at:
 https://aditi2100.github.io/pa-winter-crash-prediction/
+
+The repository's GitHub Pages site must first be enabled with **Settings >
+Pages > Build and deployment > Source: GitHub Actions**. The workflow in
+`.github/workflows/pages.yml` deploys the site on pushes to `main`.
 
 It demonstrates winter filtering and severity-label encoding. It deliberately
 does not show model predictions or performance metrics until the Python
