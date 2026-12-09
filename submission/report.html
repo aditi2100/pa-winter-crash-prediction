@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Winter Crash Severity Risk in Pennsylvania</title>
+<style>
+  @page { size: Letter; margin: 0.62in 0.7in; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #172534; font: 9.2pt/1.28 Arial, sans-serif; }
+  h1 { margin: 0 0 7pt; font-size: 24pt; line-height: 1.08; color: #123b5d; }
+  h2 { margin: 0 0 7pt; padding-bottom: 4pt; border-bottom: 2px solid #2c83b9;
+       color: #123b5d; font-size: 18pt; }
+  h3 { margin: 9pt 0 3pt; color: #17668d; font-size: 11pt; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 6pt; padding-left: 18pt; }
+  li { margin: 1.5pt 0; }
+  .page { position: relative; min-height: 9.5in; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .kicker { color: #277ba8; font-weight: bold; letter-spacing: 1.6px; text-transform: uppercase; }
+  .subtitle { color: #476174; font-size: 13pt; margin: 0 0 22pt; }
+  .meta, .callout { padding: 9pt 11pt; background: #edf5f9; border-left: 4px solid #2c83b9; }
+  .callout { margin: 8pt 0; }
+  .small { color: #536978; font-size: 8.5pt; }
+  .metric { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9pt; }
+  .metric th, .metric td { border: 1px solid #c6d6df; padding: 6pt; text-align: left; vertical-align: top; }
+  .metric th { background: #e7f1f6; color: #123b5d; }
+  .footer { position: absolute; bottom: 0; left: 0; right: 0; border-top: 1px solid #cbd8df;
+            padding-top: 5pt; color: #657984; font-size: 8pt; }
+  a { color: #12648b; overflow-wrap: anywhere; }
+  code { font: 8.5pt Consolas, monospace; background: #f0f3f5; padding: 1pt 3pt; }
+</style>
+</head>
+<body>
+<section class="page">
+  <p class="kicker">CMPSC 441 · Fall 2026 · Artificial Intelligence</p>
+  <h1>Winter Crash Severity Risk in Pennsylvania</h1>
+  <p class="subtitle">A supervised-learning study using the DVRPC / PennDOT public crash records</p>
+  <div class="meta">
+    <strong>Group members:</strong> Add participating members' names before submission.<br>
+    <strong>Project question:</strong> Among reported crashes occurring in Pennsylvania
+    during winter months, can basic crash-context variables help identify crashes
+    with fatal or suspected-serious-injury outcomes?
+  </div>
+  <h3>1. Background and context</h3>
+  <p>Winter brings shorter daylight, snow and ice, freezing precipitation, and
+  changing road-surface conditions. These factors can complicate driving and
+  emergency response. Identifying which reported crashes are associated with
+  the most severe outcomes is a focused, measurable machine-learning problem
+  suitable for an undergraduate AI course.</p>
+  <p>This project uses the <a href="https://catalog.dvrpc.org/dataset/pennsylvania-crash-data-2019-2024-points">Pennsylvania Crash Data 2019–2024 points dataset</a>
+  from the Delaware Valley Regional Planning Commission catalog. The catalog
+  describes public crash records compiled from Pennsylvania Department of
+  Transportation (PennDOT) crash reports and calculated fields. PennDOT
+  excludes protected personal information from the public extract. The data
+  dictionary describes crash severity and coded conditions such as weather,
+  lighting, and road surface.</p>
+  <div class="callout"><strong>Careful interpretation.</strong> The table contains
+  reported crashes, not every trip or road-hour without a crash. It can support
+  a model of severe outcome <em>conditional on a crash record</em>; it cannot,
+  by itself, estimate crash occurrence or a road's risk per vehicle-mile.
+  Findings are associations, not causes.</div>
+  <h3>Motivation and scope</h3>
+  <p>The educational aim is to practice a complete, explainable AI workflow:
+  define a target, prepare imperfect tabular data, establish a simple baseline,
+  compare two familiar classifiers, evaluate on a later year, and discuss
+  imbalance and limitations. The intended audience is students and analysts
+  learning to interpret—not operationalize—predictive models.</p>
+  <div class="footer">Winter Crash Severity Risk · Project report · Page 1 of 4</div>
+</section>
+
+<section class="page">
+  <h2>2. Methodology</h2>
+  <h3>Task definition and preprocessing</h3>
+  <p>The analysis filters records to meteorological winter, defined explicitly
+  as November through March. The binary label is <strong>severe</strong> for
+  PennDOT maximum severity codes 1 (fatal) or 2 (suspected serious injury);
+  other recognized codes form the comparison class. Records with missing or
+  unrecognized dates or outcomes are excluded and the program reports the
+  resulting sample counts.</p>
+  <p>Predictors are selected only from fields present in the export: calendar
+  time, hour when available, county, weather, road condition, illumination,
+  roadway/intersection context, speed limit, and coarse latitude/longitude
+  bins. Missing numeric values are median-imputed; missing categorical values
+  use the most-frequent value; categoricals are one-hot encoded. Calendar
+  month is represented cyclically. Severity fields and crash injury/fatality
+  counts are not predictors, avoiding direct target leakage. Unavailable
+  optional columns are simply omitted.</p>
+  <h3>Algorithms taught in introductory AI / machine learning</h3>
+  <ol>
+    <li><strong>Majority-class baseline:</strong> predicts the most common
+    training outcome. A useful reference that reveals whether a more complex
+    model improves on a trivial strategy.</li>
+    <li><strong>Logistic regression:</strong> a regularized linear classifier
+    with balanced class weights. It provides a compact baseline for learning
+    how weighted features combine into a binary decision.</li>
+    <li><strong>Decision tree:</strong> a supervised, rule-based classifier,
+    limited to depth 5 and minimum leaf size 20 to reduce overfitting and make
+    decisions easier to inspect.</li>
+  </ol>
+  <p>Each model uses a scikit-learn preprocessing pipeline, so imputers and
+  encoders are fit on training data only. Fixed random seeds make the tree and
+  logistic model reproducible.</p>
+  <h3>Evaluation design</h3>
+  <p>All winter observations from the latest usable year are held out for
+  testing; earlier years are used for training. This chronological split
+  better reflects future-year use than a random split. We report balanced
+  accuracy, severe-class precision, recall and F1, plus the confusion matrix.
+  Recall measures how many severe cases are found; precision measures how
+  many flagged cases are actually severe. Both matter when severe cases are
+  rare. The majority baseline is evaluated on the same held-out records.</p>
+  <div class="footer">Winter Crash Severity Risk · Project report · Page 2 of 4</div>
+</section>
+
+<section class="page">
+  <h2>3. Results and demonstrations</h2>
+  <h3>Reproducible demonstration</h3>
+  <p>The included Python program loads the downloaded crash-level CSV export,
+  applies the winter filter and target mapping, trains all three classifiers,
+  and evaluates the most recent winter year not used in training. It writes
+  <code>outputs/metrics.json</code>, a Markdown metric summary,
+  <code>outputs/confusion_matrices.png</code>, and a fitted logistic-regression
+  pipeline. The side-by-side confusion matrices show false negatives and false
+  positives for each method, rather than hiding these errors in a single score.</p>
+  <table class="metric">
+    <thead><tr><th>Model</th><th>Balanced accuracy</th><th>Severe precision</th>
+      <th>Severe recall</th><th>Severe F1</th></tr></thead>
+    <tbody>
+      <tr><td>Majority-class baseline</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td></tr>
+      <tr><td>Logistic regression</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td></tr>
+      <tr><td>Decision tree</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td><td>Generated by script</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><strong>Empirical results are intentionally not fabricated.</strong>
+  The source dataset could not be downloaded in the project-generation
+  environment, and the Python ML dependencies were not installed there.
+  Consequently, no real-data sample counts or performance scores are claimed
+  in this report. After downloading the CSV and running
+  <code>python src/winter_crash_model.py</code>, replace this table with values
+  from <code>outputs/metrics.json</code> and insert the generated confusion
+  matrix image before final course submission.</div>
+  <h3>How to interpret the eventual comparison</h3>
+  <p>A higher severe-class recall may help identify more serious crashes but
+  can also produce more false alarms. A higher precision means fewer flagged
+  crashes are severe, but may miss more severe outcomes. Balanced accuracy
+  gives equal weight to both classes and is more informative than raw accuracy
+  under class imbalance. If a sophisticated model does not outperform the
+  majority baseline on the held-out year, that is a valid result—not a reason
+  to claim success. Differences should be interpreted with test counts and
+  class prevalence alongside each score.</p>
+  <p>The dataset's point geometry can support maps, but this submission avoids
+  maps that could imply exposure-adjusted risk. Coordinates identify where
+  recorded crashes occurred; without traffic volume and non-crash observations,
+  raw point density is not a fair comparison of roadway safety.</p>
+  <div class="footer">Winter Crash Severity Risk · Project report · Page 3 of 4</div>
+</section>
+
+<section class="page">
+  <h2>4. Conclusion</h2>
+  <p>This project turns a public Pennsylvania crash dataset into a bounded
+  supervised-learning exercise: predict whether a <em>reported winter crash</em>
+  has a fatal or suspected-serious outcome. It applies familiar undergraduate
+  AI methods—baseline classification, logistic regression, decision trees,
+  feature encoding, and held-out evaluation—while making the target and
+  limitations explicit.</p>
+  <p>The most important contribution is a reproducible comparison rather than
+  a claim that AI can prevent crashes. The results can show whether the two
+  learned classifiers find a useful trade-off between severe-case recall and
+  false positives beyond a simple baseline. They cannot establish that winter
+  conditions caused an outcome, nor that the model predicts crash occurrence.
+  Future work should incorporate traffic exposure, weather observations
+  aligned before each crash, road-segment characteristics, uncertainty
+  estimates, and validation across regions and years.</p>
+  <div class="callout"><strong>Responsible-use note.</strong> This classroom
+  model is not validated for dispatch, enforcement, insurance, or individual
+  decision-making. Police-reported data can contain measurement and reporting
+  biases. Any real-world use would need independent validation, fairness
+  review, domain-expert oversight, and an exposure-aware design.</div>
+  <h3>5. Source code and reproducibility</h3>
+  <p>Project source is included in the repository:
+  <code>src/winter_crash_model.py</code> contains the data loader,
+  preprocessing pipelines, models, evaluation, and outputs;
+  <code>tests/test_winter_crash_model.py</code> tests the winter window,
+  severity mapping, and target-leakage exclusion. Install packages listed in
+  <code>requirements.txt</code>, download the crash-level CSV file(s), place
+  them in <code>data/raw/</code>, and run the README command to generate metrics.</p>
+  <h3>Sources</h3>
+  <p class="small">DVRPC Data Catalog, “Pennsylvania Crash Data 2019–2024
+  (Points),” <a href="https://catalog.dvrpc.org/dataset/pennsylvania-crash-data-2019-2024-points">catalog.dvrpc.org/dataset/pennsylvania-crash-data-2019-2024-points</a>.
+  PennDOT, <em>Crash Data Dictionary</em>,
+  <a href="https://gis.penndot.pa.gov/gishub/crashZip/Crash_Data_Dictionary_2026.pdf">gis.penndot.pa.gov/gishub/crashZip/Crash_Data_Dictionary_2026.pdf</a>.
+  Dataset access and schema should be checked against the current source
+  before analysis; public fields and releases may change.</p>
+  <div class="footer">Winter Crash Severity Risk · Project report · Page 4 of 4</div>
+</section>
+</body>
+</html>
