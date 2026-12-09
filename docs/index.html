@@ -172,20 +172,20 @@
     <section id="explorer" aria-labelledby="explorer-title">
       <div class="section-head">
         <h2 id="explorer-title">Try the trained model</h2>
-        <p>Choose conditions for a hypothetical winter crash record. Once trained data is published, the page runs the fitted logistic-regression model directly in your browser.</p>
+        <p>Choose conditions for a hypothetical winter crash record. The page runs the fitted logistic-regression model directly in your browser.</p>
       </div>
       <div class="lab">
         <div class="lab-controls">
           <h3>Crash conditions</h3>
-          <p class="lab-intro">Set predictor fields only; the outcome is never used as an input. Scenario values stay in your browser.</p>
+          <p class="lab-intro">Set predictor fields only; the outcome is never used as an input. Scenario values stay in your browser. The class-balanced score is uncalibrated.</p>
           <div id="model-inputs"><p class="lab-intro">Loading the trained model…</p></div>
           <button class="demo-button" id="predict" type="button" disabled>Predict outcome class</button>
         </div>
         <div class="lab-result" aria-live="polite">
           <span class="result-tag" id="model-status">Model loading</span>
           <div class="result-main" id="result-title">Waiting for trained model</div>
-          <p class="result-copy" id="result-copy">The page will show a measured model output after the trained model is published.</p>
-          <p class="small" id="model-details">Predictions apply only to severe outcomes among reported winter crashes, not the chance of a crash occurring.</p>
+          <p class="result-copy" id="result-copy">The page will show a model score after the trained model is published.</p>
+          <p class="small" id="model-details">Predictions apply only to severe outcomes among reported winter crashes, not the chance of a crash occurring. Scores are not calibrated probabilities.</p>
           <ol class="pipeline">
             <li><span class="step done">1</span><span>Apply the training-time imputation and category encoding</span></li>
             <li><span class="step done">2</span><span>Score the fitted, balanced logistic-regression model</span></li>
@@ -344,7 +344,8 @@
         } else if (name === "month_cos") {
           value = Math.cos(2 * Math.PI * month / 12);
         } else {
-          const entered = Number(document.querySelector(`#feature-${name}`).value);
+          const rawValue = document.querySelector(`#feature-${name}`).value.trim();
+          const entered = rawValue === "" ? Number.NaN : Number(rawValue);
           value = Number.isFinite(entered) ? entered : specification.median;
         }
         score += specification.coefficient * ((value - specification.mean) / specification.scale);
@@ -359,7 +360,7 @@
         : Math.exp(score) / (1 + Math.exp(score));
       const severe = probability >= fittedModel.decision_threshold;
       resultTitle.textContent = `Predicted class: ${severe ? "Severe outcome" : "Other outcome"}`;
-      resultCopy.textContent = `The fitted logistic model estimates ${(probability * 100).toFixed(1)}% probability of a severe outcome for this hypothetical reported crash. This is not a forecast of whether a crash will occur.`;
+      resultCopy.textContent = `Uncalibrated model score: ${(probability * 100).toFixed(1)}% (decision threshold: ${(fittedModel.decision_threshold * 100).toFixed(0)}%). This class-balanced score is not a true probability and does not forecast whether a crash will occur.`;
       modelStatus.textContent = `Trained on ${fittedModel.training_years[0]}–${fittedModel.training_years[1]}`;
     }
 

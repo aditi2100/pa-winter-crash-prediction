@@ -69,9 +69,10 @@ class counts and metrics so the PDF can be updated with measured results.
 * **Target:** severe outcome (PennDOT maximum severity codes 1 or 2) versus
   other reported crash outcomes.
 * **Season:** November–March, an explicit meteorological winter window.
-* **Features:** available time/calendar, county, weather, road surface,
-  illumination, and roadway context. Severity and outcome-count fields are
-  excluded to avoid target leakage.
+* **Features:** calendar month, county, weather (`weather1`), road condition,
+  and illumination when present in the DVRPC export. Optional candidate fields
+  are omitted when absent. Severity and outcome-count fields are excluded to
+  avoid target leakage.
 * **Models:** majority-class baseline, regularized logistic regression, and a
   depth-limited decision tree; one-hot encode categoricals and impute missing
   values within scikit-learn pipelines.

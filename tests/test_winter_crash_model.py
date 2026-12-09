@@ -59,7 +59,7 @@ class WinterCrashFeatureTests(unittest.TestCase):
                         "crash_year",
                         "crash_month",
                         "crash_time",
-                        "weather_condition",
+                        "weather1",
                         "max_severity_level",
                     ],
                 )
@@ -71,7 +71,7 @@ class WinterCrashFeatureTests(unittest.TestCase):
                                 "crash_year": year,
                                 "crash_month": (11, 12, 1, 2, 3)[row % 5],
                                 "crash_time": f"{row % 24:02d}:00",
-                                "weather_condition": None if row % 9 == 0 else ("Snow" if row % 3 == 0 else "Clear"),
+                                "weather1": None if row % 9 == 0 else ("Snow" if row % 3 == 0 else "Clear"),
                                 "max_severity_level": "2" if row % 6 == 0 else "0",
                             }
                         )

@@ -24,7 +24,7 @@ FIELD_ALIASES = {
     "crash_date": ("crash_date", "date"),
     "crash_time": ("crash_time", "crash_hour", "hour"),
     "county": ("county",),
-    "weather_condition": ("weather_condition", "weather"),
+    "weather_condition": ("weather_condition", "weather1", "weather"),
     "road_condition": ("road_condition", "surface_condition"),
     "illumination": ("illumination", "light_condition"),
     "roadway_type": ("roadway_type", "road_type", "functional_class"),
