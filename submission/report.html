@@ -129,15 +129,15 @@
       <th>Severe recall</th><th>Severe F1</th></tr></thead>
     <tbody>
       <tr><td>Majority-class baseline</td><td>0.500</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
-      <tr><td>Logistic regression</td><td>0.599</td><td>0.060</td><td>0.598</td><td>0.108</td></tr>
-      <tr><td>Decision tree</td><td>0.596</td><td>0.061</td><td>0.551</td><td>0.110</td></tr>
+      <tr><td>Logistic regression</td><td>0.601</td><td>0.059</td><td>0.616</td><td>0.108</td></tr>
+      <tr><td>Decision tree</td><td>0.592</td><td>0.060</td><td>0.546</td><td>0.108</td></tr>
     </tbody>
   </table>
   <img class="chart" src="../docs/confusion-matrices.png" alt="Confusion matrices for the majority baseline, logistic regression, and decision tree on the 2024 holdout">
   <p class="small">Figure 1. Confusion matrices on 10,886 held-out 2024 winter crashes (0 = other; 1 = severe).</p>
   <h3>How to interpret the comparison</h3>
-  <p>The logistic model found 59.8% of severe test cases (recall), but only
-  6.0% of its severe predictions were correct (precision). The decision tree
+  <p>The logistic model found 61.6% of severe test cases (recall), but only
+  5.9% of its severe predictions were correct (precision). The decision tree
   had a similar trade-off. This reflects severe-outcome rarity: a classifier
   can catch more serious cases while flagging many other crashes. The majority
   baseline's raw accuracy is 95.9%, yet its balanced accuracy is 0.500 and it
