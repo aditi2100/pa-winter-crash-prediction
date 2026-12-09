@@ -36,6 +36,7 @@ from sklearn.tree import DecisionTreeClassifier
 TARGET = "max_severity_level"
 SEVERE_CODES = {"1", "2"}
 WINTER_MONTHS = {11, 12, 1, 2, 3}
+YEAR_RANGE = (2019, 2024)
 ALIASES = {
     "crash_year": ("crash_year", "year"),
     "crash_month": ("crash_month", "month"),
@@ -143,7 +144,12 @@ def prepare_data(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     columns = _column_map(list(raw.columns))
     dates = _build_dates(raw, columns)
     y = raw[severity_col].map(severe_outcome)
-    winter = dates.dt.month.isin(WINTER_MONTHS) & y.notna() & dates.notna()
+    winter = (
+        dates.dt.month.isin(WINTER_MONTHS)
+        & dates.dt.year.between(*YEAR_RANGE)
+        & y.notna()
+        & dates.notna()
+    )
     if not winter.any():
         raise ValueError("No winter records with a usable crash date and severity.")
 
@@ -259,6 +265,7 @@ def run(input_path: Path, output_path: Path) -> dict[str, object]:
     results: dict[str, object] = {
         "task": "severe outcome among reported winter crashes",
         "winter_months": sorted(WINTER_MONTHS),
+        "year_range": list(YEAR_RANGE),
         "test_year": test_year,
         "train_rows": int(len(y_train)),
         "test_rows": int(len(y_test)),

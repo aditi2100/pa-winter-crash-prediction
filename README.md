@@ -46,11 +46,17 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Place the downloaded CSV files under `data/raw/`, then run:
+Place the downloaded crash-level CSV files under `data/raw/`, then run:
 
 ```bash
 python src/winter_crash_model.py --input data/raw --output outputs
 ```
+
+To download the specified DVRPC 2019–2024 data and train/evaluate in GitHub
+Actions, open **Actions → Train winter crash model → Run workflow**. The job
+retrieves records from the dataset's ArcGIS feature service, limits them to
+2019–2024, runs the same pipeline, and publishes the measured evaluation to
+the Pages site.
 
 Outputs include `metrics.json`, `model.joblib`, `confusion_matrices.png`, and
 `report.md`. The latest year with usable winter observations is held out as a
@@ -81,4 +87,5 @@ review.
 
 * `submission/winter_crash_prediction.pdf` — four-page project report.
 * `src/winter_crash_model.py` — end-to-end training and evaluation.
+* `src/download_dataset.py` — downloads the requested years from the official feature service.
 * `tests/test_winter_crash_model.py` — focused label/season tests.
