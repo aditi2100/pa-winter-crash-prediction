@@ -1,0 +1,67 @@
+name: Train winter crash model
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Discover and download crash CSV
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          endpoint = "https://catalog.dvrpc.org/api/3/action/package_show?id=pennsylvania-crash-data-2019-2024-points"
+          request = urllib.request.Request(endpoint, headers={"User-Agent": "PA-Winter-Crash-441/1.0"})
+          with urllib.request.urlopen(request, timeout=60) as response:
+              metadata = json.load(response)
+          if not metadata.get("success"):
+              raise SystemExit("DVRPC catalog did not return dataset metadata.")
+          resources = metadata["result"].get("resources", [])
+          candidates = [
+              item for item in resources
+              if str(item.get("format", "")).lower() == "csv"
+              or str(item.get("url", "")).lower().split("?")[0].endswith(".csv")
+          ]
+          if not candidates:
+              print(json.dumps([
+                  {"name": r.get("name"), "format": r.get("format"), "url": r.get("url")}
+                  for r in resources
+              ], indent=2))
+              raise SystemExit("No downloadable CSV resource was listed for this dataset.")
+          output = Path("data/raw")
+          output.mkdir(parents=True, exist_ok=True)
+          for index, resource in enumerate(candidates, 1):
+              url = resource["url"]
+              name = Path(url.split("?")[0]).name or f"crash-data-{index}.csv"
+              if not name.lower().endswith(".csv"):
+                  name = f"crash-data-{index}.csv"
+              target = output / name
+              req = urllib.request.Request(url, headers={"User-Agent": "PA-Winter-Crash-441/1.0"})
+              with urllib.request.urlopen(req, timeout=300) as response, target.open("wb") as file:
+                  while chunk := response.read(1024 * 1024):
+                      file.write(chunk)
+              print(f"Downloaded {target} ({target.stat().st_size:,} bytes)")
+          PY
+      - name: Train and evaluate
+        run: python src/winter_crash_model.py --input data/raw --output outputs
+      - name: Upload measured results
+        uses: actions/upload-artifact@v4
+        with:
+          name: winter-crash-model-results
+          path: outputs/
