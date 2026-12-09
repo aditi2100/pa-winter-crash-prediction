@@ -13,7 +13,7 @@
 | Model | Balanced accuracy | Severe precision | Severe recall | Severe F1 |
 |---|---:|---:|---:|---:|
 | majority_baseline | 0.500 | 0.000 | 0.000 | 0.000 |
-| logistic_regression | 0.599 | 0.060 | 0.598 | 0.108 |
-| decision_tree | 0.596 | 0.061 | 0.551 | 0.110 |
+| logistic_regression | 0.601 | 0.059 | 0.616 | 0.108 |
+| decision_tree | 0.592 | 0.060 | 0.546 | 0.108 |
 
 See `confusion_matrices.png` for error counts. A temporal holdout reduces optimistic leakage across years, but it does not establish causality or crash-occurrence risk.
