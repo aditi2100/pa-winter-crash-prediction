@@ -79,8 +79,7 @@
   resulting sample counts.</p>
   <p>Predictors are selected only from fields present in the export: calendar
   time, hour when available, county, weather, road condition, illumination,
-  roadway/intersection context, speed limit, and coarse latitude/longitude
-  bins. Missing numeric values are median-imputed; missing categorical values
+  roadway/intersection context, and speed limit. Missing numeric values are median-imputed; missing categorical values
   use the most-frequent value; categoricals are one-hot encoded. Calendar
   month is represented cyclically. Severity fields and crash injury/fatality
   counts are not predictors, avoiding direct target leakage. Unavailable
@@ -147,10 +146,10 @@
   majority baseline on the held-out year, that is a valid result—not a reason
   to claim success. Differences should be interpreted with test counts and
   class prevalence alongside each score.</p>
-  <p>The dataset's point geometry can support maps, but this submission avoids
-  maps that could imply exposure-adjusted risk. Coordinates identify where
-  recorded crashes occurred; without traffic volume and non-crash observations,
-  raw point density is not a fair comparison of roadway safety.</p>
+  <p>  The dataset's point geometry can support maps, but this submission avoids
+  maps that could imply exposure-adjusted risk. Without traffic volume and
+  non-crash observations, raw point density is not a fair comparison of
+  roadway safety.</p>
   <div class="footer">Winter Crash Severity Risk · Project report · Page 3 of 4</div>
 </section>
 

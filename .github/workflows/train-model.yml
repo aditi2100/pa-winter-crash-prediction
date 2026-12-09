@@ -28,9 +28,10 @@ jobs:
           cp outputs/metrics.json docs/model-metrics.json
           cp outputs/report.md docs/model-report.md
           cp outputs/confusion_matrices.png docs/confusion-matrices.png
+          cp outputs/model.json docs/model.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/model-metrics.json docs/model-report.md docs/confusion-matrices.png
+          git add docs/model-metrics.json docs/model-report.md docs/confusion-matrices.png docs/model.json
           git commit -m "Publish measured winter model results" || echo "No result changes to publish"
           git push
       - name: Upload measured results

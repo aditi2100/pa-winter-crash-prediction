@@ -168,18 +168,12 @@ def prepare_data(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     )
     for name in categorical:
         if name in columns:
-            features[name] = raw[columns[name]].astype("string").replace(
+            values = raw[columns[name]].astype("string").replace(
                 {"": pd.NA, "99": pd.NA, "Unknown": pd.NA, "UNKNOWN": pd.NA}
             )
+            features[name] = values.astype(object).where(values.notna(), np.nan)
     if "speed_limit" in columns:
         features["speed_limit"] = pd.to_numeric(raw[columns["speed_limit"]], errors="coerce")
-    for name in ("latitude", "longitude"):
-        if name in columns:
-            # Coarse coordinates limit overfitting to individual crash locations.
-            features[f"{name}_grid"] = pd.to_numeric(
-                raw[columns[name]], errors="coerce"
-            ).round(2)
-
     features["month_sin"] = np.sin(2 * np.pi * features["month"] / 12)
     features["month_cos"] = np.cos(2 * np.pi * features["month"] / 12)
     features = features.drop(columns=["month"])
@@ -298,6 +292,7 @@ def run(input_path: Path, output_path: Path) -> dict[str, object]:
         }
         if name == "logistic_regression":
             joblib.dump(pipeline, output_path / "model.joblib")
+            _export_browser_model(pipeline, output_path / "model.json", test_year)
     figure.tight_layout()
     figure.savefig(output_path / "confusion_matrices.png", dpi=180)
     plt.close(figure)
@@ -340,6 +335,60 @@ def _markdown_report(results: dict[str, object]) -> str:
         ]
     )
     return "\n".join(lines)
+
+
+def _export_browser_model(pipeline: Pipeline, output_file: Path, test_year: int) -> None:
+    """Export the fitted logistic pipeline into a small static-site JSON model."""
+    preprocessor = pipeline.named_steps["features"]
+    transformers = preprocessor.named_transformers_
+    numeric_pipe = transformers["numeric"]
+    numeric_imputer = numeric_pipe.named_steps["imputer"]
+    scaler = numeric_pipe.named_steps.get("scaler")
+    categorical_pipe = transformers["categorical"]
+    categorical_imputer = categorical_pipe.named_steps["imputer"]
+    encoder = categorical_pipe.named_steps["onehot"]
+    classifier = pipeline.named_steps["model"]
+
+    numeric_names = list(preprocessor.transformers_[0][2])
+    categorical_names = list(preprocessor.transformers_[1][2])
+    coefficients = classifier.coef_[0]
+    numeric = {}
+    offset = 0
+    for index, name in enumerate(numeric_names):
+        numeric[name] = {
+            "median": float(numeric_imputer.statistics_[index]),
+            "mean": float(scaler.mean_[index]) if scaler is not None else 0.0,
+            "scale": float(scaler.scale_[index]) if scaler is not None else 1.0,
+            "coefficient": float(coefficients[offset]),
+        }
+        offset += 1
+    categorical = {}
+    for index, name in enumerate(categorical_names):
+        categories = [str(value) for value in encoder.categories_[index]]
+        weights = {
+            category: float(coefficients[offset + category_index])
+            for category_index, category in enumerate(categories)
+        }
+        offset += len(categories)
+        categorical[name] = {
+            "default": str(categorical_imputer.statistics_[index]),
+            "categories": categories,
+            "coefficients": weights,
+        }
+    if offset != len(coefficients):
+        raise ValueError("Could not align exported model weights with preprocessing.")
+    model_data = {
+        "schema_version": 1,
+        "model": "balanced logistic regression",
+        "target": "severe outcome among reported winter crashes",
+        "training_years": [YEAR_RANGE[0], test_year - 1],
+        "test_year": test_year,
+        "decision_threshold": 0.5,
+        "intercept": float(classifier.intercept_[0]),
+        "numeric": numeric,
+        "categorical": categorical,
+    }
+    output_file.write_text(json.dumps(model_data, indent=2) + "\n")
 
 
 def main() -> None:

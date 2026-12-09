@@ -80,6 +80,7 @@
     .field { display: block; margin: 14px 0; }
     .field span { display: block; margin-bottom: 5px; font-size: .87rem; font-weight: 750; }
     select { width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid #bacbd5; border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
+    .number-input { width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid #bacbd5; border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
     .demo-button { margin-top: 8px; min-height: 42px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--navy); color: white; font: inherit; font-weight: 750; cursor: pointer; }
     .demo-button:hover { background: #1d4b68; }
     .result-tag { display: inline-flex; padding: 4px 9px; border-radius: 99px; background: var(--ice); color: #145977; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
@@ -170,50 +171,25 @@
 
     <section id="explorer" aria-labelledby="explorer-title">
       <div class="section-head">
-        <h2 id="explorer-title">Interactive label explorer</h2>
-        <p>Choose a hypothetical crash-record example to see how the project filters winter months and encodes the outcome. This demonstrates preprocessing—not model risk.</p>
+        <h2 id="explorer-title">Try the trained model</h2>
+        <p>Choose conditions for a hypothetical winter crash record. Once trained data is published, the page runs the fitted logistic-regression model directly in your browser.</p>
       </div>
       <div class="lab">
         <div class="lab-controls">
-          <h3>Example record</h3>
-          <p class="lab-intro">All choices stay in your browser. Do not enter personal information.</p>
-          <label class="field"><span>Crash month</span>
-            <select id="month">
-              <option value="1">January</option><option value="2">February</option>
-              <option value="3">March</option><option value="4">April</option>
-              <option value="5">May</option><option value="6">June</option>
-              <option value="7">July</option><option value="8">August</option>
-              <option value="9">September</option><option value="10">October</option>
-              <option value="11">November</option><option value="12">December</option>
-            </select>
-          </label>
-          <label class="field"><span>Recorded maximum severity</span>
-            <select id="severity">
-              <option value="0">0 — Property damage only</option>
-              <option value="1">1 — Fatal</option>
-              <option value="2" selected>2 — Suspected serious injury</option>
-              <option value="3">3 — Suspected minor injury</option>
-              <option value="4">4 — Possible injury</option>
-              <option value="5">5 — Died prior to crash</option>
-              <option value="8">8 — Injury, unknown severity</option>
-              <option value="9">9 — Unknown if injured</option>
-            </select>
-          </label>
-          <button class="demo-button" id="sample" type="button">Load a winter example</button>
+          <h3>Crash conditions</h3>
+          <p class="lab-intro">Set predictor fields only; the outcome is never used as an input. Scenario values stay in your browser.</p>
+          <div id="model-inputs"><p class="lab-intro">Loading the trained model…</p></div>
+          <button class="demo-button" id="predict" type="button" disabled>Predict outcome class</button>
         </div>
         <div class="lab-result" aria-live="polite">
-          <span class="result-tag">Preprocessing demo</span>
-          <div class="result-main" id="result-title">Winter record · Severe label</div>
-          <p class="result-copy" id="result-copy">This hypothetical January record is included in the winter subset and receives the severe class from its recorded outcome.</p>
-          <div class="pending">
-            <strong>Model prediction: not available</strong>
-            <p>A trained model and measured predictions require running the Python pipeline on the downloaded source data. This page does not invent a probability or score.</p>
-          </div>
+          <span class="result-tag" id="model-status">Model loading</span>
+          <div class="result-main" id="result-title">Waiting for trained model</div>
+          <p class="result-copy" id="result-copy">The page will show a measured model output after the trained model is published.</p>
+          <p class="small" id="model-details">Predictions apply only to severe outcomes among reported winter crashes, not the chance of a crash occurring.</p>
           <ol class="pipeline">
-            <li><span class="step done" id="step-season">1</span><span><span class="label-value" id="season-status">Winter filter: included</span> · Nov–Mar</span></li>
-            <li><span class="step done" id="step-label">2</span><span><span class="label-value" id="label-status">Target: severe (1)</span> · codes 1–2</span></li>
-            <li><span class="step">3</span><span>Encode available context: calendar, county, weather, road surface, lighting and roadway fields</span></li>
-            <li><span class="step">4</span><span>Compare baseline, logistic regression and decision tree on a later-year holdout</span></li>
+            <li><span class="step done">1</span><span>Apply the training-time imputation and category encoding</span></li>
+            <li><span class="step done">2</span><span>Score the fitted, balanced logistic-regression model</span></li>
+            <li><span class="step">3</span><span>Compare this example with held-out-year evaluation metrics</span></li>
           </ol>
         </div>
       </div>
@@ -246,19 +222,19 @@
     <section class="results" aria-labelledby="results-title">
       <div class="section-head">
         <h2 id="results-title">Evaluation dashboard</h2>
-        <p>The most recent usable winter year is held out for testing; earlier years are used to train. Severe-class recall, precision and F1 are reported with balanced accuracy.</p>
+        <p>Winter crashes from 2019–2023 train the models; 2024 is held out for testing. Severe-class recall, precision and F1 are reported with balanced accuracy.</p>
       </div>
       <div class="metrics-box">
         <table>
           <thead><tr><th>Model</th><th>Balanced accuracy</th><th>Severe precision</th><th>Severe recall</th><th>Severe F1</th></tr></thead>
           <tbody>
-            <tr><td>Majority baseline</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
-            <tr><td>Logistic regression</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
-            <tr><td>Decision tree</td><td colspan="4"><span class="status">Awaiting a real-data run</span></td></tr>
+            <tr><td>Majority baseline</td><td id="baseline-balanced">—</td><td id="baseline-precision">—</td><td id="baseline-recall">—</td><td id="baseline-f1">—</td></tr>
+            <tr><td>Logistic regression</td><td id="logistic-balanced">—</td><td id="logistic-precision">—</td><td id="logistic-recall">—</td><td id="logistic-f1">—</td></tr>
+            <tr><td>Decision tree</td><td id="tree-balanced">—</td><td id="tree-precision">—</td><td id="tree-recall">—</td><td id="tree-f1">—</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="metric-note">No performance values are shown until they are generated from the source dataset. Raw crash-point density is not exposure-adjusted risk.</p>
+      <p class="metric-note" id="metrics-status">Measured evaluation metrics will appear here after the dataset-backed training workflow completes. Raw crash-point density is not exposure-adjusted risk.</p>
       <div class="source-row">
         <a class="source-link" href="https://github.com/aditi2100/pa-winter-crash-prediction">View project source on GitHub</a>
         <a class="source-link" href="https://github.com/aditi2100/pa-winter-crash-prediction/blob/main/submission/winter_crash_prediction.pdf">Read the four-page report</a>
@@ -272,52 +248,167 @@
     </div>
   </footer>
   <script>
-    const month = document.querySelector("#month");
-    const severity = document.querySelector("#severity");
+    const modelInputs = document.querySelector("#model-inputs");
+    const predictButton = document.querySelector("#predict");
     const resultTitle = document.querySelector("#result-title");
     const resultCopy = document.querySelector("#result-copy");
-    const seasonStatus = document.querySelector("#season-status");
-    const labelStatus = document.querySelector("#label-status");
-    const stepSeason = document.querySelector("#step-season");
-    const stepLabel = document.querySelector("#step-label");
-    const winterMonths = new Set([11, 12, 1, 2, 3]);
-    const severeCodes = new Set(["1", "2"]);
-    const otherCodes = new Set(["0", "3", "4"]);
+    const modelStatus = document.querySelector("#model-status");
     const monthNames = ["", "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"];
+    const monthOptions = [11, 12, 1, 2, 3];
+    const fieldLabels = {
+      county: "County",
+      weather_condition: "Weather condition",
+      road_condition: "Road condition",
+      illumination: "Lighting condition",
+      roadway_type: "Roadway type",
+      intersection_type: "Intersection type",
+      hour: "Crash hour",
+      speed_limit: "Speed limit"
+    };
+    let fittedModel = null;
 
-    function updateExplorer() {
-      const monthNumber = Number(month.value);
-      const inWinter = winterMonths.has(monthNumber);
-      const code = severity.value;
-      const knownOutcome = severeCodes.has(code) || otherCodes.has(code);
-      const severe = severeCodes.has(code);
-      stepSeason.classList.toggle("done", inWinter);
-      stepLabel.classList.toggle("done", inWinter && knownOutcome);
-      seasonStatus.textContent = `Winter filter: ${inWinter ? "included" : "excluded"}`;
-      if (!inWinter) {
-        resultTitle.textContent = "Outside the winter window";
-        resultCopy.textContent = `${monthNames[monthNumber]} is not in the project's November–March filter, so this record is not used in the winter model.`;
-        labelStatus.textContent = "Target: not assigned";
-      } else if (!knownOutcome) {
-        resultTitle.textContent = "Winter record · Outcome excluded";
-        resultCopy.textContent = "This code is not part of either modeled class; uncertain or non-crash-fatal outcomes are excluded rather than labeled as non-severe.";
-        labelStatus.textContent = "Target: unknown / excluded";
-      } else {
-        resultTitle.textContent = `Winter record · ${severe ? "Severe" : "Other"} label`;
-        resultCopy.textContent = `This hypothetical ${monthNames[monthNumber]} record is included in the winter subset and receives the ${severe ? "severe" : "other"} class from its recorded outcome.`;
-        labelStatus.textContent = `Target: ${severe ? "severe (1)" : "other (0)"}`;
+    function addSelect(name, specification) {
+      const label = document.createElement("label");
+      label.className = "field";
+      const title = document.createElement("span");
+      title.textContent = fieldLabels[name] || name.replaceAll("_", " ");
+      const select = document.createElement("select");
+      select.id = `feature-${name}`;
+      const typical = document.createElement("option");
+      typical.value = "";
+      typical.textContent = `Typical value (${specification.default})`;
+      select.append(typical);
+      for (const value of specification.categories) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+      }
+      label.append(title, select);
+      modelInputs.append(label);
+    }
+
+    function addNumber(name, specification) {
+      const label = document.createElement("label");
+      label.className = "field";
+      const title = document.createElement("span");
+      title.textContent = fieldLabels[name] || name.replaceAll("_", " ");
+      const input = document.createElement("input");
+      input.className = "number-input";
+      input.type = "number";
+      input.id = `feature-${name}`;
+      input.value = specification.median;
+      input.step = name === "hour" ? "1" : "any";
+      if (name === "hour") {
+        input.min = "0";
+        input.max = "23";
+      }
+      label.append(title, input);
+      modelInputs.append(label);
+    }
+
+    function buildInputs(model) {
+      modelInputs.replaceChildren();
+      const label = document.createElement("label");
+      label.className = "field";
+      const title = document.createElement("span");
+      title.textContent = "Crash month";
+      const select = document.createElement("select");
+      select.id = "feature-month";
+      for (const month of monthOptions) {
+        const option = document.createElement("option");
+        option.value = month;
+        option.textContent = monthNames[month];
+        select.append(option);
+      }
+      label.append(title, select);
+      modelInputs.append(label);
+      for (const [name, specification] of Object.entries(model.categorical)) {
+        addSelect(name, specification);
+      }
+      for (const [name, specification] of Object.entries(model.numeric)) {
+        if (name !== "month_sin" && name !== "month_cos") {
+          addNumber(name, specification);
+        }
       }
     }
 
-    month.addEventListener("change", updateExplorer);
-    severity.addEventListener("change", updateExplorer);
-    document.querySelector("#sample").addEventListener("click", () => {
-      month.value = "1";
-      severity.value = "2";
-      updateExplorer();
-    });
-    updateExplorer();
+    function predict() {
+      const month = Number(document.querySelector("#feature-month").value);
+      let score = fittedModel.intercept;
+      for (const [name, specification] of Object.entries(fittedModel.numeric)) {
+        let value;
+        if (name === "month_sin") {
+          value = Math.sin(2 * Math.PI * month / 12);
+        } else if (name === "month_cos") {
+          value = Math.cos(2 * Math.PI * month / 12);
+        } else {
+          const entered = Number(document.querySelector(`#feature-${name}`).value);
+          value = Number.isFinite(entered) ? entered : specification.median;
+        }
+        score += specification.coefficient * ((value - specification.mean) / specification.scale);
+      }
+      for (const [name, specification] of Object.entries(fittedModel.categorical)) {
+        const entered = document.querySelector(`#feature-${name}`).value;
+        const category = entered || specification.default;
+        score += specification.coefficients[category] || 0;
+      }
+      const probability = score >= 0
+        ? 1 / (1 + Math.exp(-score))
+        : Math.exp(score) / (1 + Math.exp(score));
+      const severe = probability >= fittedModel.decision_threshold;
+      resultTitle.textContent = `Predicted class: ${severe ? "Severe outcome" : "Other outcome"}`;
+      resultCopy.textContent = `The fitted logistic model estimates ${(probability * 100).toFixed(1)}% probability of a severe outcome for this hypothetical reported crash. This is not a forecast of whether a crash will occur.`;
+      modelStatus.textContent = `Trained on ${fittedModel.training_years[0]}–${fittedModel.training_years[1]}`;
+    }
+
+    async function loadModel() {
+      try {
+        const response = await fetch("model.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`model.json returned HTTP ${response.status}`);
+        fittedModel = await response.json();
+        if (fittedModel.schema_version !== 1) throw new Error("Unsupported model format");
+        buildInputs(fittedModel);
+        predictButton.disabled = false;
+        modelStatus.textContent = "Trained model loaded";
+        resultTitle.textContent = "Choose conditions and run the model";
+        resultCopy.textContent = `Fitted on winter crash records from ${fittedModel.training_years[0]}–${fittedModel.training_years[1]}; testing used ${fittedModel.test_year}.`;
+      } catch (error) {
+        modelStatus.textContent = "Model not deployed";
+        resultTitle.textContent = "A real-data model is not available yet";
+        resultCopy.textContent = "Open the repository Actions tab and run “Train winter crash model” to download the dataset, fit the model, and publish its outputs.";
+        modelInputs.textContent = error.message;
+      }
+    }
+
+    async function loadMetrics() {
+      const status = document.querySelector("#metrics-status");
+      try {
+        const response = await fetch("model-metrics.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`model-metrics.json returned HTTP ${response.status}`);
+        const results = await response.json();
+        const modelRows = [
+          ["majority_baseline", "baseline"],
+          ["logistic_regression", "logistic"],
+          ["decision_tree", "tree"]
+        ];
+        for (const [modelName, rowId] of modelRows) {
+          const metrics = results.metrics[modelName];
+          document.querySelector(`#${rowId}-balanced`).textContent = metrics.balanced_accuracy.toFixed(3);
+          document.querySelector(`#${rowId}-precision`).textContent = metrics.precision_severe.toFixed(3);
+          document.querySelector(`#${rowId}-recall`).textContent = metrics.recall_severe.toFixed(3);
+          document.querySelector(`#${rowId}-f1`).textContent = metrics.f1_severe.toFixed(3);
+        }
+        status.textContent = `Measured on ${results.test_rows.toLocaleString()} held-out winter crashes from ${results.test_year}; training used ${results.train_rows.toLocaleString()} earlier-year records.`;
+      } catch (error) {
+        status.textContent = `Measured metrics have not been published yet (${error.message}).`;
+      }
+    }
+
+    predictButton.addEventListener("click", predict);
+    loadModel();
+    loadMetrics();
   </script>
 </body>
 </html>

@@ -58,8 +58,9 @@ retrieves records from the dataset's ArcGIS feature service, limits them to
 2019–2024, runs the same pipeline, and publishes the measured evaluation to
 the Pages site.
 
-Outputs include `metrics.json`, `model.joblib`, `confusion_matrices.png`, and
-`report.md`. The latest year with usable winter observations is held out as a
+Outputs include `metrics.json`, `model.joblib`, a browser-portable
+`model.json`, `confusion_matrices.png`, and `report.md`. The latest year with
+usable winter observations is held out as a
 temporal test set; earlier winter years train the models. The script prints
 class counts and metrics so the PDF can be updated with measured results.
 
@@ -68,9 +69,9 @@ class counts and metrics so the PDF can be updated with measured results.
 * **Target:** severe outcome (PennDOT maximum severity codes 1 or 2) versus
   other reported crash outcomes.
 * **Season:** November–March, an explicit meteorological winter window.
-* **Features:** available time/calendar, county/location, weather, road
-  surface, illumination, and roadway context. Severity and outcome-count
-  fields are excluded to avoid target leakage.
+* **Features:** available time/calendar, county, weather, road surface,
+  illumination, and roadway context. Severity and outcome-count fields are
+  excluded to avoid target leakage.
 * **Models:** majority-class baseline, regularized logistic regression, and a
   depth-limited decision tree; one-hot encode categoricals and impute missing
   values within scikit-learn pipelines.
